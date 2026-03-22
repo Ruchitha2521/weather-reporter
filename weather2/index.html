@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            transition:0.5s ease;
+            background:linear-gradient(135deg,#00feba,#5b548a);
+        }
+
+        .card{
+            width:350px;
+            padding:30px;
+            border-radius:20px;
+            text-align:center;
+            color:white;
+            background:rgba(255,255,255,0.1);
+            backdrop-filter:blur(10px);
+            box-shadow:0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .search{
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:20px;
+        }
+
+        .search input{
+            width:75%;
+            padding:10px;
+            border:none;
+            border-radius:20px;
+            outline:none;
+        }
+
+        .search button{
+            padding:10px 15px;
+            border:none;
+            border-radius:50%;
+            cursor:pointer;
+            background:white;
+        }
+
+        .weather-icon{
+            width:100px;
+            margin:15px 0;
+        }
+
+        h1{
+            font-size:45px;
+        }
+
+        h2{
+            margin:5px 0 20px;
+        }
+
+        .details{
+            display:flex;
+            justify-content:space-between;
+            margin-top:20px;
+        }
+
+        .details div{
+            text-align:center;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="search">
+        <input type="text" id="cityInput" placeholder="Enter city">
+        <button onclick="getWeatherByCity()">🔍</button>
+    </div>
+
+    <img src="" class="weather-icon" id="icon">
+
+    <h1 id="temp">--°C</h1>
+    <h2 id="city">Detecting...</h2>
+
+    <div class="details">
+        <div>
+            <p id="humidity">--%</p>
+            <p>Humidity</p>
+        </div>
+        <div>
+            <p id="wind">-- km/h</p>
+            <p>Wind Speed</p>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const apiKey = "YOUR_API_KEY_HERE"; // 🔴 Replace with your API key
+
+// Auto detect location when page loads
+window.onload = function() {
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            getWeatherByLocation(lat, lon);
+        });
+    }
+};
+
+// Get weather by city name
+async function getWeatherByCity(){
+    const city = document.getElementById("cityInput").value;
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    fetchWeather(url);
+}
+
+// Get weather using latitude & longitude
+async function getWeatherByLocation(lat, lon){
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+
+    fetchWeather(url);
+}
+
+// Common fetch function
+async function fetchWeather(url){
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if(data.cod !== 200){
+        alert("City not found");
+        return;
+    }
+
+    document.getElementById("temp").innerHTML = Math.round(data.main.temp) + "°C";
+    document.getElementById("city").innerHTML = data.name + ", " + data.sys.country;
+    document.getElementById("humidity").innerHTML = data.main.humidity + "%";
+    document.getElementById("wind").innerHTML = data.wind.speed + " km/h";
+
+    const weatherMain = data.weather[0].main;
+    const iconCode = data.weather[0].icon;
+
+    document.getElementById("icon").src =
+        "https://openweathermap.org/img/wn/" + iconCode + "@2x.png";
+
+    changeBackground(weatherMain);
+}
+
+// Background change function
+function changeBackground(weather){
+
+    if(weather === "Clear"){
+        document.body.style.background = "linear-gradient(135deg,#f7971e,#ffd200)";
+    }
+    else if(weather === "Clouds"){
+        document.body.style.background = "linear-gradient(135deg,#757f9a,#d7dde8)";
+    }
+    else if(weather === "Rain"){
+        document.body.style.background = "linear-gradient(135deg,#314755,#26a0da)";
+    }
+    else if(weather === "Thunderstorm"){
+        document.body.style.background = "linear-gradient(135deg,#232526,#414345)";
+    }
+    else if(weather === "Snow"){
+        document.body.style.background = "linear-gradient(135deg,#e6dada,#274046)";
+    }
+    else{
+        document.body.style.background = "linear-gradient(135deg,#00feba,#5b548a)";
+    }
+
+}
+
+</script>
+
+</body>
+</html>
